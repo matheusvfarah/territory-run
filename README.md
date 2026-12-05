@@ -4,9 +4,20 @@ App Android de corrida estilo Paper.io. Você sai correndo, o GPS desenha o seu 
 
 Trabalho individual da faculdade (UEMG). Usa só o GPS do celular. Sem câmera, sem microfone, sem giroscópio, sem internet e sem chave de API.
 
+## Prints
+
+<p>
+  <img src="docs/prints/01-corrida.png" width="23%" alt="Tela de corrida" />
+  <img src="docs/prints/02-territorio.png" width="23%" alt="Território conquistado" />
+  <img src="docs/prints/03-historico.png" width="23%" alt="Histórico" />
+  <img src="docs/prints/04-debug.png" width="23%" alt="Tela de debug" />
+</p>
+
+Da esquerda pra direita: tela de corrida, território conquistado no meio da corrida, histórico e a tela de debug.
+
 ## Como funciona
 
-- A tela é um radar em Canvas do Compose (fundo escuro, grade de 10 m). Não tem mapa de ruas. A câmera fica sempre centrada em você
+- A tela é um radar em Canvas do Compose (fundo claro com destaques neon, grade de 10 m). Não tem mapa de ruas. A câmera fica sempre centrada em você
 - O GPS vai marcando por onde você passa e o rastro aparece em neon
 - Fechou um laço? A área dentro dele vira território conquistado, com uma animação de "pop", e a trilha recomeça do ponto onde fechou
 - Quanto maior a área e mais longe você corre, mais pontos
@@ -20,15 +31,17 @@ Trabalho individual da faculdade (UEMG). Usa só o GPS do celular. Sem câmera, 
 - Área calculada com Shoelace, em metros, numa projeção local ao redor do primeiro ponto da corrida
 - Pontos = área em m² / 10 + distância em m / 100
 
-## Modo simulador
+## Tela de debug
 
-Dá pra ver tudo funcionando sem sair de casa:
+Pra mostrar tudo funcionando sem sair de casa tem a aba **Debug** na barra de baixo:
 
-1. Abre o app e libera a localização
-2. Na tela de corrida, toca em "modo simulador" (texto pequeno e discreto, em cima do botão de iniciar)
-3. O app injeta uma rota falsa: um quadrado de 60 m e depois um círculo de 40 m de raio, com um ponto a cada 5 m
-4. Os pontos passam pelo mesmo caminho do GPS real (mesma interface `FonteDePontos`), só muda de onde eles vêm. Você vê a trilha, os dois territórios e os pontos subindo
-5. Toca em "Parar" pra salvar a corrida no histórico
+- **Iniciar andando na mão**: você anda pelo mapa segurando as setas (norte, sul, leste e oeste). Dá pra escolher a velocidade: andando (1,5 m/s), correndo (3,5 m/s) ou turbo (10 m/s)
+- **Rota automática**: o app injeta uma rota falsa, um quadrado de 60 m e depois um círculo de 40 m de raio, com um ponto a cada 5 m
+- **Sinal ruim**: chave que manda precisão de 40 m, e o app ignora os pontos (mostra a regra de precisão funcionando)
+- Painel com a posição em metros, quantidade de pontos na trilha, territórios, precisão e quanto falta pra fechar o laço
+- Um mini mapa mostra a mesma trilha e os mesmos territórios da corrida
+
+Os pontos do debug passam pelo mesmo caminho do GPS real (mesma interface `FonteDePontos`), só muda de onde eles vêm. Também dá pra usar o botão pequeno "modo simulador" na tela de corrida, que solta a rota automática direto de lá.
 
 ## Tecnologias
 
@@ -43,7 +56,7 @@ Dá pra ver tudo funcionando sem sair de casa:
 
 1. Abre a pasta no Android Studio
 2. Espera o Gradle sincronizar
-3. Roda no celular ou no emulador (no emulador dá pra simular GPS nos controles estendidos, ou usar o modo simulador)
+3. Roda no celular ou no emulador (no emulador dá pra simular GPS nos controles estendidos, ou usar a aba Debug)
 
 Pelo terminal (precisa de um JDK, o do Android Studio serve):
 
@@ -61,11 +74,11 @@ app/src/main/java/com/matheusvfarah/territoryrun/
   MainActivity.kt              intro, permissão e navegação
   ui/
     AppNav.kt                  NavHost e barra de baixo
-    theme/                     cores neon e tema escuro
-    screens/                   RunScreen, HistoryScreen, PermissaoScreen, IntroScreen
+    theme/                     cores neon e tema claro
+    screens/                   RunScreen, HistoryScreen, DebugScreen, PermissaoScreen, IntroScreen
     components/                TrailCanvas (radar), StatCard, BotaoNeon, BarraNeon
   data/
-    location/                  LocationTracker (GPS real) e SimuladorDeRota
+    location/                  LocationTracker (GPS real), SimuladorDeRota e FonteManual (debug)
     db/                        Room: RunEntity, RunDao, AppDatabase
   domain/
     Geo.kt                     lat/lon para metros e distância (haversine)
@@ -83,4 +96,4 @@ Testes unitários em `app/src/test` para a distância (Geo), a área (um quadrad
 
 ## Observação
 
-O app foi compilado e os testes unitários passam, mas ainda não foi testado num celular ou emulador de verdade.
+Os prints foram tirados num emulador Android 30 usando o modo simulador e a tela de debug. O GPS real (FusedLocationProvider) ainda não foi testado numa corrida de verdade na rua.
