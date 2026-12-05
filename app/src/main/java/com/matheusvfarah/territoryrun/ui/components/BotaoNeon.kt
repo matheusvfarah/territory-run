@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.matheusvfarah.territoryrun.ui.theme.Fundo
+import com.matheusvfarah.territoryrun.ui.theme.SobreNeon
 import com.matheusvfarah.territoryrun.ui.theme.Ciano
 import com.matheusvfarah.territoryrun.ui.theme.Rosa
 
@@ -58,7 +58,7 @@ fun BotaoNeon(
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icone != null) Icon(icone, contentDescription = null, tint = Fundo)
-        Text(texto, style = MaterialTheme.typography.titleMedium, color = Fundo)
+        if (icone != null) Icon(icone, contentDescription = null, tint = SobreNeon)
+        Text(texto, style = MaterialTheme.typography.titleMedium, color = SobreNeon)
     }
 }

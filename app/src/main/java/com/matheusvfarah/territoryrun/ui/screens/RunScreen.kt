@@ -49,7 +49,7 @@ import com.matheusvfarah.territoryrun.ui.components.TrailCanvas
 import com.matheusvfarah.territoryrun.ui.theme.Amarelo
 import com.matheusvfarah.territoryrun.ui.theme.Ciano
 import com.matheusvfarah.territoryrun.ui.theme.Rosa
-import com.matheusvfarah.territoryrun.ui.theme.Fundo
+import com.matheusvfarah.territoryrun.ui.theme.SobreNeon
 import com.matheusvfarah.territoryrun.ui.theme.Roxo
 import com.matheusvfarah.territoryrun.ui.theme.TextoSuave
 import com.matheusvfarah.territoryrun.ui.theme.Verde
@@ -181,8 +181,8 @@ private fun AvisoDeConquista(areaUltima: Double?, quantidade: Int, modifier: Mod
                 .padding(horizontal = 28.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Território conquistado!", style = MaterialTheme.typography.titleMedium, color = Fundo)
-            Text(texto, style = MaterialTheme.typography.headlineMedium, color = Fundo)
+            Text("Território conquistado!", style = MaterialTheme.typography.titleMedium, color = SobreNeon)
+            Text(texto, style = MaterialTheme.typography.headlineMedium, color = SobreNeon)
         }
     }
 }

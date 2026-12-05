@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ fun BarraNeon(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(Superficie)
             .navigationBarsPadding()
@@ -55,7 +57,7 @@ fun BarraNeon(
                     .clip(RoundedCornerShape(20.dp))
                     .background(fundo)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { aoEscolher(item.rota) }
-                    .padding(horizontal = 28.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(item.icone, contentDescription = item.rotulo, tint = cor, modifier = Modifier.size(26.dp))

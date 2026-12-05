@@ -2,17 +2,21 @@ package com.matheusvfarah.territoryrun.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Fundo = Color(0xFF0B0B1A)
-val Superficie = Color(0xFF14142B)
-val SuperficieAlta = Color(0xFF1E1E3F)
+// tema claro: fundo branco e destaques neon
+val Fundo = Color(0xFFFFFFFF)
+val Superficie = Color(0xFFF3F3FB)
+val SuperficieAlta = Color(0xFFE7E7F6)
 
 val Rosa = Color(0xFFFF2E93)
-val Ciano = Color(0xFF00E5FF)
-val Amarelo = Color(0xFFFFD400)
+val Ciano = Color(0xFF00B8E0)
+val Amarelo = Color(0xFFFFB800)
 val Roxo = Color(0xFF8A5CFF)
-val Verde = Color(0xFF39FF88)
+val Verde = Color(0xFF00C46A)
 
-val TextoPrincipal = Color(0xFFF4F4FF)
-val TextoSuave = Color(0xFF9A9AC4)
+val TextoPrincipal = Color(0xFF14142B)
+val TextoSuave = Color(0xFF6A6A8E)
+
+/** Cor do texto e dos icones em cima dos botoes e faixas neon. */
+val SobreNeon = Color(0xFF14142B)
 
 val CoresDoJogo = listOf(Rosa, Ciano, Amarelo, Roxo, Verde)

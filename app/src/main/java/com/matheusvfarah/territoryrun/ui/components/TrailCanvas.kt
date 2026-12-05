@@ -29,9 +29,10 @@ import com.matheusvfarah.territoryrun.domain.Ponto
 import com.matheusvfarah.territoryrun.domain.Territorio
 import com.matheusvfarah.territoryrun.ui.theme.CoresDoJogo
 import com.matheusvfarah.territoryrun.ui.theme.Amarelo
-import com.matheusvfarah.territoryrun.ui.theme.Ciano
 import com.matheusvfarah.territoryrun.ui.theme.Fundo
 import com.matheusvfarah.territoryrun.ui.theme.Rosa
+import com.matheusvfarah.territoryrun.ui.theme.Roxo
+import com.matheusvfarah.territoryrun.ui.theme.SobreNeon
 import com.matheusvfarah.territoryrun.ui.theme.SuperficieAlta
 import kotlin.math.floor
 
@@ -111,7 +112,7 @@ private fun DrawScope.desenharFundo(centro: Offset) {
 
 private fun DrawScope.desenharGrade(camera: Ponto, escala: Float, centro: Offset) {
     val passo = 10.0
-    val cor = Ciano.copy(alpha = 0.07f)
+    val cor = Roxo.copy(alpha = 0.10f)
     val metrosX = size.width / escala / 2.0
     val metrosY = size.height / escala / 2.0
 
@@ -131,7 +132,7 @@ private fun DrawScope.desenharGrade(camera: Ponto, escala: Float, centro: Offset
     // aneis do radar em volta do jogador (25 m, 50 m, 75 m)
     for (raio in listOf(25f, 50f, 75f)) {
         drawCircle(
-            color = Ciano.copy(alpha = 0.12f),
+            color = Roxo.copy(alpha = 0.22f),
             radius = raio * escala,
             center = centro,
             style = Stroke(width = 2f),
@@ -179,6 +180,7 @@ private fun DrawScope.desenharJogador(centro: Offset, fase: Float) {
     // onda que se espalha e some
     drawCircle(Amarelo.copy(alpha = (1f - fase) * 0.45f), radius = 18f + 50f * fase, center = centro)
     drawCircle(Amarelo.copy(alpha = 0.25f), radius = 24f, center = centro)
-    drawCircle(Amarelo, radius = 13f, center = centro)
-    drawCircle(Fundo, radius = 5f, center = centro)
+    drawCircle(SobreNeon, radius = 16f, center = centro)
+    drawCircle(Amarelo, radius = 12f, center = centro)
+    drawCircle(Fundo, radius = 4.5f, center = centro)
 }
