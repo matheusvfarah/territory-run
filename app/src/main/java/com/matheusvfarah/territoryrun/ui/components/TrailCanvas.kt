@@ -1,14 +1,19 @@
 package com.matheusvfarah.territoryrun.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +24,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.matheusvfarah.territoryrun.domain.Ponto
 import com.matheusvfarah.territoryrun.domain.Territorio
 import com.matheusvfarah.territoryrun.ui.theme.CoresDoJogo
@@ -43,6 +49,15 @@ fun TrailCanvas(
     territorios: List<Territorio> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
+    // "pop": quando entra um territorio novo, ele cresce com mola e passa um pouco do tamanho
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(territorios.size) {
+        if (territorios.isNotEmpty()) {
+            pop.snapTo(0f)
+            pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessLow))
+        }
+    }
+
     val pulso = rememberInfiniteTransition(label = "pulso")
     val fase by pulso.animateFloat(
         initialValue = 0f,
@@ -65,7 +80,15 @@ fun TrailCanvas(
         desenharFundo(centro)
         desenharGrade(camera, escala, centro)
 
-        for (t in territorios) desenharTerritorio(t.poligono.map(::tela), CoresDoJogo[t.indiceCor % CoresDoJogo.size])
+        territorios.forEachIndexed { i, t ->
+            val novo = i == territorios.lastIndex
+            desenharTerritorio(
+                pontos = t.poligono.map(::tela),
+                cor = CoresDoJogo[t.indiceCor % CoresDoJogo.size],
+                escala = if (novo) pop.value else 1f,
+                brilho = if (novo) (1f - pop.value).coerceIn(0f, 1f) else 0f,
+            )
+        }
 
         if (trilha.isNotEmpty()) {
             val pontos = if (posicao != null) trilha + posicao else trilha
@@ -116,15 +139,18 @@ private fun DrawScope.desenharGrade(camera: Ponto, escala: Float, centro: Offset
     }
 }
 
-private fun DrawScope.desenharTerritorio(pontos: List<Offset>, cor: Color) {
+private fun DrawScope.desenharTerritorio(pontos: List<Offset>, cor: Color, escala: Float, brilho: Float) {
     val caminho = Path().apply {
         moveTo(pontos.first().x, pontos.first().y)
         for (i in 1 until pontos.size) lineTo(pontos[i].x, pontos[i].y)
         close()
     }
-    drawPath(caminho, cor.copy(alpha = 0.22f))
-    drawPath(caminho, cor.copy(alpha = 0.2f), style = Stroke(width = 14f, join = StrokeJoin.Round))
-    drawPath(caminho, cor, style = Stroke(width = 4f, join = StrokeJoin.Round))
+    val pivo = Offset(pontos.sumOf { it.x.toDouble() }.toFloat() / pontos.size, pontos.sumOf { it.y.toDouble() }.toFloat() / pontos.size)
+    withTransform({ scale(escala, escala, pivo) }) {
+        drawPath(caminho, cor.copy(alpha = 0.22f + 0.4f * brilho))
+        drawPath(caminho, cor.copy(alpha = 0.2f + 0.3f * brilho), style = Stroke(width = 14f, join = StrokeJoin.Round))
+        drawPath(caminho, cor, style = Stroke(width = 4f, join = StrokeJoin.Round))
+    }
 }
 
 private fun DrawScope.desenharTrilha(pontos: List<Offset>) {

@@ -1,5 +1,13 @@
 package com.matheusvfarah.territoryrun.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,10 +31,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,10 +49,12 @@ import com.matheusvfarah.territoryrun.ui.components.TrailCanvas
 import com.matheusvfarah.territoryrun.ui.theme.Amarelo
 import com.matheusvfarah.territoryrun.ui.theme.Ciano
 import com.matheusvfarah.territoryrun.ui.theme.Rosa
+import com.matheusvfarah.territoryrun.ui.theme.Fundo
 import com.matheusvfarah.territoryrun.ui.theme.Roxo
 import com.matheusvfarah.territoryrun.ui.theme.TextoSuave
 import com.matheusvfarah.territoryrun.ui.theme.Verde
 import com.matheusvfarah.territoryrun.vm.RunViewModel
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 private val Br = Locale.forLanguageTag("pt-BR")
@@ -82,6 +97,8 @@ fun RunScreen(vm: RunViewModel, modifier: Modifier = Modifier) {
                 StatCard("Tempo", estado.segundos.toFloat(), Roxo, Icons.Rounded.Timer, Modifier.weight(1f), ::formatarTempo)
             }
         }
+
+        AvisoDeConquista(estado.territorios.lastOrNull()?.areaM2, estado.territorios.size, Modifier.align(Alignment.Center))
 
         Column(
             modifier = Modifier
@@ -132,6 +149,40 @@ fun RunScreen(vm: RunViewModel, modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+        }
+    }
+}
+
+/** Faixa que aparece uns 2 segundos quando um territorio e conquistado. */
+@Composable
+private fun AvisoDeConquista(areaUltima: Double?, quantidade: Int, modifier: Modifier = Modifier) {
+    var visivel by remember { mutableStateOf(false) }
+    var texto by remember { mutableStateOf("") }
+
+    LaunchedEffect(quantidade) {
+        if (areaUltima != null) {
+            texto = "+${(areaUltima / 10.0).toInt()} pontos"
+            visivel = true
+            delay(2000)
+            visivel = false
+        }
+    }
+
+    AnimatedVisibility(
+        visible = visivel,
+        modifier = modifier,
+        enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)) + fadeIn(),
+        exit = scaleOut() + fadeOut(),
+    ) {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(28.dp))
+                .background(Brush.horizontalGradient(listOf(Verde, Ciano)))
+                .padding(horizontal = 28.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Território conquistado!", style = MaterialTheme.typography.titleMedium, color = Fundo)
+            Text(texto, style = MaterialTheme.typography.headlineMedium, color = Fundo)
         }
     }
 }
