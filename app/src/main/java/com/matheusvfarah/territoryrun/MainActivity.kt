@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.matheusvfarah.territoryrun.ui.screens.GpsAoVivoScreen
+import com.matheusvfarah.territoryrun.ui.screens.RastroTesteScreen
 import com.matheusvfarah.territoryrun.ui.screens.PermissaoGate
 import com.matheusvfarah.territoryrun.ui.theme.TerritoryRunTheme
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TerritoryRunTheme {
                 PermissaoGate {
-                    GpsAoVivoScreen()
+                    RastroTesteScreen()
                 }
             }
         }
