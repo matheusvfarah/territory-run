@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.matheusvfarah.territoryrun.domain.Ponto
+import com.matheusvfarah.territoryrun.domain.Territorio
+import com.matheusvfarah.territoryrun.ui.theme.CoresDoJogo
 import com.matheusvfarah.territoryrun.ui.theme.Amarelo
 import com.matheusvfarah.territoryrun.ui.theme.Ciano
 import com.matheusvfarah.territoryrun.ui.theme.Fundo
@@ -38,6 +40,7 @@ private const val METROS_NA_LARGURA = 100f
 fun TrailCanvas(
     trilha: List<Ponto>,
     posicao: Ponto?,
+    territorios: List<Territorio> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val pulso = rememberInfiniteTransition(label = "pulso")
@@ -61,6 +64,8 @@ fun TrailCanvas(
 
         desenharFundo(centro)
         desenharGrade(camera, escala, centro)
+
+        for (t in territorios) desenharTerritorio(t.poligono.map(::tela), CoresDoJogo[t.indiceCor % CoresDoJogo.size])
 
         if (trilha.isNotEmpty()) {
             val pontos = if (posicao != null) trilha + posicao else trilha
@@ -109,6 +114,17 @@ private fun DrawScope.desenharGrade(camera: Ponto, escala: Float, centro: Offset
             style = Stroke(width = 2f),
         )
     }
+}
+
+private fun DrawScope.desenharTerritorio(pontos: List<Offset>, cor: Color) {
+    val caminho = Path().apply {
+        moveTo(pontos.first().x, pontos.first().y)
+        for (i in 1 until pontos.size) lineTo(pontos[i].x, pontos[i].y)
+        close()
+    }
+    drawPath(caminho, cor.copy(alpha = 0.22f))
+    drawPath(caminho, cor.copy(alpha = 0.2f), style = Stroke(width = 14f, join = StrokeJoin.Round))
+    drawPath(caminho, cor, style = Stroke(width = 4f, join = StrokeJoin.Round))
 }
 
 private fun DrawScope.desenharTrilha(pontos: List<Offset>) {
