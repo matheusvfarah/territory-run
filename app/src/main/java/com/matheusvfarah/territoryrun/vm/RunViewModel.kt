@@ -3,6 +3,8 @@ package com.matheusvfarah.territoryrun.vm
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.matheusvfarah.territoryrun.data.db.AppDatabase
+import com.matheusvfarah.territoryrun.data.db.RunEntity
 import com.matheusvfarah.territoryrun.data.location.FonteDePontos
 import com.matheusvfarah.territoryrun.data.location.LocationTracker
 import com.matheusvfarah.territoryrun.data.location.PontoGps
@@ -37,6 +39,7 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
     private val _estado = MutableStateFlow(RunUiState())
     val estado: StateFlow<RunUiState> = _estado.asStateFlow()
 
+    private val dao = AppDatabase.get(app).runDao()
     private val detector = LoopDetector()
     private var projecao: Projecao? = null
     private var jobPontos: Job? = null
@@ -61,9 +64,27 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun parar() {
+        if (!_estado.value.rodando) return
         jobPontos?.cancel()
         jobRelogio?.cancel()
         _estado.update { it.copy(rodando = false) }
+        salvar(_estado.value)
+    }
+
+    /** Corrida sem nenhum deslocamento nao vale a pena guardar. */
+    private fun salvar(e: RunUiState) {
+        if (e.distanciaM < 1.0) return
+        viewModelScope.launch {
+            dao.inserir(
+                RunEntity(
+                    dataMs = System.currentTimeMillis(),
+                    distanciaM = e.distanciaM,
+                    duracaoS = e.segundos,
+                    areaM2 = e.areaM2,
+                    pontos = e.pontos,
+                ),
+            )
+        }
     }
 
     private fun aoReceberPonto(gps: PontoGps) {
