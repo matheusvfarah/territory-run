@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.matheusvfarah.territoryrun.data.db.AppDatabase
 import com.matheusvfarah.territoryrun.data.db.RunEntity
 import com.matheusvfarah.territoryrun.data.location.FonteDePontos
+import com.matheusvfarah.territoryrun.data.location.FonteManual
 import com.matheusvfarah.territoryrun.data.location.LocationTracker
 import com.matheusvfarah.territoryrun.data.location.PontoGps
 import com.matheusvfarah.territoryrun.data.location.SimuladorDeRota
@@ -42,6 +43,9 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
     val estado: StateFlow<RunUiState> = _estado.asStateFlow()
 
     private val dao = AppDatabase.get(app).runDao()
+
+    /** Fonte da tela de debug: quem anda e a tela, na mao. */
+    val manual = FonteManual()
     private val detector = LoopDetector()
     private var projecao: Projecao? = null
     private var jobPontos: Job? = null
@@ -67,6 +71,13 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Mesma corrida de sempre, so que os pontos vem da rota falsa. */
     fun iniciarSimulacao() = iniciar(SimuladorDeRota(), simulado = true)
+
+    /** Corrida em que os passos vem da tela de debug (setinhas). */
+    fun iniciarManual() {
+        manual.voltarProInicio()
+        iniciar(manual, simulado = true)
+        manual.andar(0.0, 0.0)
+    }
 
     fun parar() {
         if (!_estado.value.rodando) return
