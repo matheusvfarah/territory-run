@@ -1,5 +1,6 @@
 package com.matheusvfarah.territoryrun.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,20 +8,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.matheusvfarah.territoryrun.ui.components.BotaoNeon
@@ -90,6 +97,24 @@ fun RunScreen(vm: RunViewModel, modifier: Modifier = Modifier) {
             }
             if (dica != null) {
                 Text(dica, style = MaterialTheme.typography.bodyMedium, color = TextoSuave)
+            }
+            if (estado.rodando && estado.simulado) {
+                Text("SIMULADOR", style = MaterialTheme.typography.labelSmall, color = Verde)
+            }
+            if (!estado.rodando) {
+                // botao de debug, discreto de proposito
+                Row(
+                    modifier = Modifier
+                        .alpha(0.55f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(onClick = vm::iniciarSimulacao)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.BugReport, contentDescription = null, tint = TextoSuave, modifier = Modifier.size(16.dp))
+                    Text("modo simulador", style = MaterialTheme.typography.labelSmall, color = TextoSuave)
+                }
             }
             if (estado.rodando) {
                 BotaoNeon(

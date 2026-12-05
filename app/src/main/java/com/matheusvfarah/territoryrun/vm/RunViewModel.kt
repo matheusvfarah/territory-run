@@ -8,6 +8,7 @@ import com.matheusvfarah.territoryrun.data.db.RunEntity
 import com.matheusvfarah.territoryrun.data.location.FonteDePontos
 import com.matheusvfarah.territoryrun.data.location.LocationTracker
 import com.matheusvfarah.territoryrun.data.location.PontoGps
+import com.matheusvfarah.territoryrun.data.location.SimuladorDeRota
 import com.matheusvfarah.territoryrun.domain.LoopDetector
 import com.matheusvfarah.territoryrun.domain.Ponto
 import com.matheusvfarah.territoryrun.domain.Projecao
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 
 data class RunUiState(
     val rodando: Boolean = false,
+    val simulado: Boolean = false,
     val trilha: List<Ponto> = emptyList(),
     val territorios: List<Territorio> = emptyList(),
     val posicao: Ponto? = null,
@@ -46,11 +48,11 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
     private var jobRelogio: Job? = null
 
     /** Comeca uma corrida. A fonte padrao e o GPS real. */
-    fun iniciar(fonte: FonteDePontos = LocationTracker(getApplication())) {
+    fun iniciar(fonte: FonteDePontos = LocationTracker(getApplication()), simulado: Boolean = false) {
         if (_estado.value.rodando) return
         detector.reiniciar()
         projecao = null
-        _estado.value = RunUiState(rodando = true)
+        _estado.value = RunUiState(rodando = true, simulado = simulado)
 
         jobPontos = viewModelScope.launch {
             fonte.pontos().collect { aoReceberPonto(it) }
@@ -62,6 +64,9 @@ class RunViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** Mesma corrida de sempre, so que os pontos vem da rota falsa. */
+    fun iniciarSimulacao() = iniciar(SimuladorDeRota(), simulado = true)
 
     fun parar() {
         if (!_estado.value.rodando) return
